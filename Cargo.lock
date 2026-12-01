@@ -979,7 +979,7 @@ dependencies = [
 
 [[package]]
 name = "ferrite-app"
-version = "0.5.0"
+version = "0.5.1"
 dependencies = [
  "dwrote",
  "eframe",
@@ -994,7 +994,7 @@ dependencies = [
 
 [[package]]
 name = "ferrite-core"
-version = "0.5.0"
+version = "0.5.1"
 dependencies = [
  "regex",
  "roxmltree 0.20.0",

@@ -7,6 +7,7 @@ fn render(
     output: egui::FullOutput,
     textures: &mut HashMap<egui::TextureId, egui::ColorImage>,
     size: [usize; 2],
+    paint: bool,
 ) -> Vec<u8> {
     for (id, delta) in output.textures_delta.set {
         let image = match delta.image {
@@ -27,6 +28,7 @@ fn render(
             textures.insert(id, image);
         }
     }
+    if !paint { return Vec::new(); }
     let mut buffer = vec![0u8; size[0] * size[1] * 4];
     for pixel in buffer.chunks_exact_mut(4) {
         pixel.copy_from_slice(&[30, 31, 34, 255]);
@@ -114,13 +116,27 @@ fn full_editor_preview() {
         let (_tx, rx) = std::sync::mpsc::channel();
         app.build_tool.loading = Some(rx);
     }
-    app.open_file(&root.join("build.gradle")); app.open_file(&root.join("src/main/java/divine/utilites/target/TargetSelector.java"));
-    app.show_build_tool=true; app.show_bottom=true; app.bottom=BottomTab::Run;
-    app.push_console("Gradle integration ready".into(),LineKind::Info);
+    let mode = std::env::var("FORGE_PREVIEW_MODE").unwrap_or_else(|_| "editor".into());
+    let file = std::env::var_os("FORGE_PREVIEW_FILE").map(PathBuf::from)
+        .unwrap_or_else(|| root.join("src/com/example/Main.java"));
+    assert!(app.open_file(&file), "preview source must exist");
+    app.show_build_tool = download_preview;
+    app.show_bottom = download_preview;
+    if mode == "history" {
+        let tab = &mut app.tabs[app.active];
+        tab.text.push_str("\n// Saved revision for the local history demonstration.\n");
+        tab.save().expect("save real demo revision");
+        app.open_file_history();
+    }
+    if mode == "structure" { app.open_project_structure(); }
     let size=[1440,900]; let mut textures=HashMap::new(); let mut pixels=vec![];
     for i in 0..12 {
-        let out=ctx.run(egui::RawInput { screen_rect:Some(egui::Rect::from_min_size(egui::Pos2::ZERO,egui::vec2(size[0] as f32,size[1] as f32))),time:Some(i as f64*0.1),..Default::default() },|ctx|app.draw_preview(ctx));
-        pixels=render(&ctx,out,&mut textures,size);
+        let out=ctx.run(egui::RawInput { screen_rect:Some(egui::Rect::from_min_size(egui::Pos2::ZERO,egui::vec2(size[0] as f32,size[1] as f32))),time:Some(i as f64*0.1),..Default::default() },|ctx| {
+            app.draw_preview(ctx);
+            if mode == "history" { app.file_history_window(ctx); }
+            if mode == "structure" { app.project_structure(ctx, &theme::current()); }
+        });
+        pixels=render(&ctx,out,&mut textures,size,i == 11);
     }
     let mut encoder=png::Encoder::new(std::fs::File::create(output).unwrap(),size[0] as u32,size[1] as u32); encoder.set_color(png::ColorType::Rgba); encoder.set_depth(png::BitDepth::Eight); encoder.write_header().unwrap().write_image_data(&pixels).unwrap();
 }

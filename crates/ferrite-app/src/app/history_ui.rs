@@ -34,13 +34,13 @@ impl FerriteApp {
         let mut open = true;
         let mut restore = false;
         egui::Window::new("История файла").id(egui::Id::new("file-history"))
-            .open(&mut open).default_size([840.0, 540.0]).min_width(500.0).show(ctx, |ui| {
+            .open(&mut open).default_pos(ctx.screen_rect().center() - egui::vec2(480.0, 260.0)).default_size([960.0, 520.0]).min_width(640.0).show(ctx, |ui| {
                 ui.label(state.path.display().to_string());
                 ui.label("Версии сохраняются на диске. Первая версия — исходный вариант, записанный Forge.");
                 ui.separator();
                 ui.horizontal_top(|ui| {
-                    egui::ScrollArea::vertical().id_salt("history-list").max_height(370.0).show(ui, |ui| {
-                        ui.set_width(220.0);
+                    ui.allocate_ui_with_layout(egui::vec2(220.0, 340.0), egui::Layout::top_down(egui::Align::Min), |ui| {
+                    egui::ScrollArea::vertical().id_salt("history-list").auto_shrink([false, false]).show(ui, |ui| {
                         for (i, version) in state.versions.iter().enumerate().rev() {
                             let micros = version.id[..26].parse::<u128>().unwrap_or(0);
                             let now = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap_or_default().as_secs();
@@ -55,9 +55,11 @@ impl FerriteApp {
                             }
                         }
                     });
-                    ui.separator();
-                    egui::ScrollArea::both().id_salt(("history-preview",state.selected)).max_height(370.0).show(ui, |ui| {
-                        ui.add(egui::TextEdit::multiline(&mut state.preview).code_editor().interactive(false).desired_width(f32::INFINITY).desired_rows(22));
+                    });
+                    ui.allocate_ui_with_layout(egui::vec2(ui.available_width(), 340.0), egui::Layout::top_down(egui::Align::Min), |ui| {
+                        egui::ScrollArea::both().id_salt(("history-preview",state.selected)).auto_shrink([false, false]).show(ui, |ui| {
+                            ui.add(egui::TextEdit::multiline(&mut state.preview).code_editor().interactive(false).desired_width(800.0).desired_rows(20));
+                        });
                     });
                 });
                 ui.separator();
