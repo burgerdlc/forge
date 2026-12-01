@@ -53,6 +53,10 @@ Windows: Visual Studio C++ Build Tools и Windows SDK **10.0.26100.0** (этот
 
 Проверки: `cargo test --locked --workspace`. Тесты, которым нужны отдельный Minecraft/Gradle-проект или рендер снимков, запускаются отдельно.
 
+## Contributors
+
+- **[Claude](https://claude.ai/)** — AI-ассистент.
+
 ## Лицензии и авторство
 
 Код — [MIT](LICENSE). Исходная IDE — **[dp-krestov/intelij-idea-rust](https://github.com/dp-krestov/intelij-idea-rust)**. Иконки и темы IntelliJ Community — Apache 2.0; шрифты JetBrains Mono и Inter — OFL. Полный список и тексты лицензий: [NOTICE](NOTICE) и [assets/licenses](crates/ferrite-app/assets/licenses).
