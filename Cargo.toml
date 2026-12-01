@@ -3,7 +3,7 @@ resolver = "2"
 members = ["crates/ferrite-core", "crates/ferrite-app"]
 
 [workspace.package]
-version = "0.5.1"
+version = "1.0.0"
 edition = "2021"
 license = "MIT"
 
