@@ -57,7 +57,7 @@ Windows: Visual Studio C++ Build Tools и Windows SDK **10.0.26100.0** (этот
 
 ## Contributors
 
-- **[Claude](https://github.com/apps/claude)** — AI-ассистент; аккаунт GitHub: `claude[bot]`.
+- **[Claude](https://github.com/claude)** — AI-ассистент Anthropic; профиль GitHub: **[@claude](https://github.com/claude)**.
 
 ## Лицензии и авторство
 
